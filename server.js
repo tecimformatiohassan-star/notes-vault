@@ -5,6 +5,7 @@ loadEnv();
 
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
 const express = require('express');
 
 const { createDb, migrate } = require('./src/db');
@@ -14,7 +15,9 @@ const { authRoutes } = require('./src/routes/auth');
 const { notesRoutes } = require('./src/routes/notes');
 
 const PORT = Number(process.env.PORT) || 4173;
-const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
+const DATA_DIR = path.resolve(process.env.DATA_DIR || (process.env.VERCEL
+  ? path.join(os.tmpdir(), 'notes-vault')
+  : path.join(__dirname, 'data')));
 
 function securityHeaders(_req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -42,7 +45,12 @@ function securityHeaders(_req, res, next) {
   next();
 }
 
-async function main() {
+async function createApp() {
+  if (process.env.VERCEL && process.env.NODE_ENV === 'production'
+      && (!process.env.DATABASE_URL || process.env.STORAGE_DRIVER !== 's3')) {
+    throw new Error('Vercel requires DATABASE_URL and STORAGE_DRIVER=s3.');
+  }
+
   fs.mkdirSync(DATA_DIR, { recursive: true });
 
   const db = await createDb({
@@ -138,6 +146,11 @@ async function main() {
     res.status(status).type('text/plain').send(message);
   });
 
+  return { app, db };
+}
+
+async function main() {
+  const { app, db } = await createApp();
   const server = app.listen(PORT, () => {
     console.log(`[notes] Ready on http://localhost:${PORT}`);
   });
@@ -151,7 +164,24 @@ async function main() {
   process.on('SIGTERM', shutdown);
 }
 
-main().catch((error) => {
-  console.error('[notes] Failed to start:', error);
-  process.exit(1);
-});
+if (require.main === module && !process.env.VERCEL) {
+  main().catch((error) => {
+    console.error('[notes] Failed to start:', error);
+    process.exit(1);
+  });
+} else {
+  const handler = express();
+  handler.disable('x-powered-by');
+  let ready;
+  handler.use((req, res, next) => {
+    ready ??= createApp().catch((error) => {
+      ready = undefined;
+      throw error;
+    });
+    ready.then(({ app }) => app(req, res, next), (error) => {
+      console.error('[notes] Failed to initialize:', error);
+      res.status(503).json({ error: 'Notes Vault is temporarily unavailable.' });
+    });
+  });
+  module.exports = handler;
+}
