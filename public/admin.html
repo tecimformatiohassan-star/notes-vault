@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Owner dashboard — Notes Vault</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#05060f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/glass.css" />
+  </head>
+  <body>
+    <a class="skip" href="#uploader">Skip to upload</a>
+
+    <header class="shell">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </span>
+          Notes<span class="dim">Vault</span>
+        </a>
+        <div class="nav-links">
+          <span class="link" id="ownerEmail" title="Signed in"></span>
+          <a class="link" href="/">View site</a>
+          <button class="btn btn-ghost btn-sm" id="logout" type="button">Sign out</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Owner</p>
+          <h1>Your library</h1>
+          <p class="sub">Upload once, share with everyone. Only this account can add, edit or remove notes.</p>
+        </div>
+        <a class="btn btn-primary" href="#uploader">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Upload notes
+        </a>
+      </div>
+
+      <section class="stat-grid" aria-label="Library totals">
+        <div class="stat glass">
+          <div class="k">Notes</div>
+          <div class="v" id="statNotes">—</div>
+        </div>
+        <div class="stat glass">
+          <div class="k">Downloads</div>
+          <div class="v" id="statDownloads">—</div>
+        </div>
+        <div class="stat glass">
+          <div class="k">Files stored</div>
+          <div class="v small" id="statStorage">—</div>
+        </div>
+      </section>
+
+      <section class="panel glass" id="uploader" aria-labelledby="uploadTitle">
+        <div class="panel-head">
+          <div>
+            <h2 id="uploadTitle">Upload notes</h2>
+            <p>Drop files in, add a title, done. Everyone can download them straight away.</p>
+          </div>
+        </div>
+
+        <div class="upload-meta">
+          <div class="field">
+            <label for="subjectInput">Subject <span class="hint">(applies to this batch)</span></label>
+            <input class="input" id="subjectInput" list="subjectList" placeholder="e.g. Organic Chemistry" maxlength="80" />
+            <datalist id="subjectList"></datalist>
+          </div>
+          <div class="field">
+            <label for="semesterInput">Semester <span class="hint">(optional)</span></label>
+            <input class="input" id="semesterInput" list="semesterList" placeholder="e.g. Semester 3" maxlength="40" />
+            <datalist id="semesterList"></datalist>
+          </div>
+          <div class="field wide">
+            <label for="descInput">Description <span class="hint">(optional, applies to this batch)</span></label>
+            <input class="input" id="descInput" placeholder="Unit-wise summaries, important questions…" maxlength="600" />
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <span class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4m0 0 4 4m-4-4L8 8" />
+              <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
+            </svg>
+          </span>
+          <strong>Drag &amp; drop files, or click to browse</strong>
+          <span id="dropHint">PDF, Word, PowerPoint, Excel, text, ZIP and images</span>
+          <input
+            type="file"
+            id="fileInput"
+            multiple
+            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.zip,.jpg,.jpeg,.png,.webp"
+            aria-label="Choose files to upload"
+          />
+        </div>
+
+        <div class="queue" id="queue"></div>
+
+        <div class="upload-actions">
+          <span class="note" id="uploadNote">Max 100 MB per file. Only you can upload.</span>
+          <button class="btn btn-primary" id="uploadBtn" type="button" disabled>Upload 0 files</button>
+        </div>
+      </section>
+
+      <section class="panel glass" aria-labelledby="notesTitle">
+        <div class="panel-head">
+          <div>
+            <h2 id="notesTitle">All notes <span class="count" id="notesCount"></span></h2>
+            <p>Edit details or delete a note — the file is removed from storage too.</p>
+          </div>
+          <div class="table-toolbar">
+            <label class="search-mini" for="adminSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input id="adminSearch" type="search" placeholder="Filter notes…" autocomplete="off" />
+            </label>
+          </div>
+        </div>
+
+        <div class="rows" id="rows" aria-live="polite"></div>
+        <div class="empty" id="adminEmpty" hidden>
+          <span class="bubble" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4m0 0 4 4m-4-4L8 8" />
+              <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
+            </svg>
+          </span>
+          <h3>No notes yet</h3>
+          <p>Upload your first file above and it will appear here and on the public library.</p>
+        </div>
+      </section>
+
+      <details class="details glass">
+        <summary>
+          <span>Security — change owner password</span>
+          <svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <div class="details-body">
+          <p class="hint" style="margin: 0; color: var(--ink-faint); font-size: 0.82rem">
+            Changing the password signs out every other device.
+          </p>
+          <form id="pwForm" class="form-grid">
+            <div class="field">
+              <label for="currentPw">Current password</label>
+              <input class="input" id="currentPw" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="field">
+              <label for="newPw">New password</label>
+              <input class="input" id="newPw" type="password" autocomplete="new-password" minlength="8" required />
+            </div>
+            <div class="form-error" id="pwError" role="alert"></div>
+            <div style="display: flex; justify-content: flex-end">
+              <button class="btn btn-primary" type="submit" id="pwBtn">Update password</button>
+            </div>
+          </form>
+        </div>
+      </details>
+    </main>
+
+    <footer class="shell footer">
+      <span>© <span id="year">2026</span> Notes Vault · Owner dashboard</span>
+      <span>Files are private until downloaded</span>
+    </footer>
+
+    <dialog class="modal" id="editDialog">
+      <form id="editForm">
+        <div class="modal-head">
+          <div>
+            <h2>Edit note</h2>
+            <p id="editFile" class="hint">—</p>
+          </div>
+          <button class="icon-btn" type="button" data-close="editDialog" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label for="editTitle">Title</label>
+            <input class="input" id="editTitle" maxlength="140" required />
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="editSubject">Subject</label>
+              <input class="input" id="editSubject" list="subjectList" maxlength="80" />
+            </div>
+            <div class="field">
+              <label for="editSemester">Semester</label>
+              <input class="input" id="editSemester" list="semesterList" maxlength="40" />
+            </div>
+            <div class="field">
+              <label for="editPages">Pages</label>
+              <input class="input" id="editPages" type="number" min="1" max="5000" inputmode="numeric" placeholder="Optional" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="editDesc">Description</label>
+            <textarea class="textarea" id="editDesc" maxlength="600"></textarea>
+          </div>
+          <div class="form-error" id="editError" role="alert"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" type="button" data-close="editDialog">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="editSave">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="deleteDialog">
+      <div class="modal-head">
+        <div>
+          <h2>Delete this note?</h2>
+          <p id="deleteName">—</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; color: var(--ink-dim); font-size: 0.9rem">
+          The file will be removed from storage and the download link will stop working. This
+          cannot be undone.
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" type="button" data-close="deleteDialog">Keep it</button>
+        <button class="btn btn-danger" type="button" id="confirmDelete">Delete permanently</button>
+      </div>
+    </dialog>
+
+    <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+    <script type="module" src="/js/admin.js"></script>
+  </body>
+</html>

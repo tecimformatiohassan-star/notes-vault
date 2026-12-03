@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notes Vault — study notes, free to download</title>
+    <meta
+      name="description"
+      content="A curated library of study notes. Browse by subject, preview what you need and download the PDFs for free."
+    />
+    <meta name="theme-color" content="#05060f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/glass.css" />
+  </head>
+  <body>
+    <a class="skip" href="#library">Skip to notes</a>
+
+    <header class="shell">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </span>
+          Notes<span class="dim">Vault</span>
+        </a>
+        <div class="nav-links">
+          <a class="link" href="#library">Library</a>
+          <a class="link" href="/login" id="navLogin" hidden>Owner login</a>
+          <a class="btn btn-primary btn-sm" href="/admin" id="navAdmin" hidden>Dashboard</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero shell">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Curated · Free · Always</p>
+        <h1>Notes that <span class="grad">actually help</span> you pass.</h1>
+        <p class="lede">
+          Hand-picked slides, summaries and question banks — organised by subject, ready to
+          download. No sign-ups, no paywalls, no nonsense.
+        </p>
+
+        <form class="searchbar glass" role="search" id="searchForm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <label class="visually-hidden" for="search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search notes</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search by title, subject or topic…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+
+        <div class="hero-stats" id="heroStats">
+          <span><strong id="statNotes">—</strong> <span id="statNotesLabel">notes</span></span>
+          <span class="sep" aria-hidden="true"></span>
+          <span><strong id="statDownloads">—</strong> <span id="statDownloadsLabel">downloads</span></span>
+          <span class="sep" aria-hidden="true"></span>
+          <span><strong id="statSubjects">—</strong> <span id="statSubjectsLabel">subjects</span></span>
+        </div>
+      </section>
+
+      <section class="library shell" id="library" aria-labelledby="libraryTitle">
+        <div class="section-head">
+          <h2 id="libraryTitle">
+            Library <span class="count" id="resultCount"></span>
+          </h2>
+          <div class="controls">
+            <div class="select-wrap">
+              <label class="visually-hidden" for="semester" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Semester</label>
+              <select id="semester">
+                <option value="">All semesters</option>
+              </select>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </div>
+            <div class="select-wrap">
+              <label class="visually-hidden" for="sort" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Sort by</label>
+              <select id="sort">
+                <option value="newest">Newest first</option>
+                <option value="downloads">Most downloaded</option>
+                <option value="az">Title A–Z</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="chips" id="chips" role="group" aria-label="Filter by subject"></div>
+
+        <div class="grid" id="grid" aria-busy="true"></div>
+
+        <div class="empty glass" id="empty" hidden>
+          <span class="bubble" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              <path d="M9 7h7M9 11h5" />
+            </svg>
+          </span>
+          <h3 id="emptyTitle">Nothing here yet</h3>
+          <p id="emptyText">The shelf is empty for now — check back soon for fresh notes.</p>
+          <button class="btn btn-sm" id="clearFilters" type="button" hidden>Clear filters</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <span>© <span id="year">2026</span> Notes Vault · Built with a glassy touch.</span>
+      <a href="/login" id="footLogin">Owner sign in →</a>
+    </footer>
+
+    <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
